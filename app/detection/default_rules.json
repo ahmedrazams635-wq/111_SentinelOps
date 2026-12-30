@@ -1,0 +1,496 @@
+[
+ {
+  "key": "auth-repeated-failures",
+  "name": "Repeated failed authentication",
+  "severity": "medium",
+  "description": "Five or more failed sign-ins for one account from one address. Potential password-guessing indicator.",
+  "definition": {
+   "type": "threshold",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ],
+   "group_by": [
+    "username",
+    "src_ip"
+   ],
+   "window_seconds": 300,
+   "threshold": 5,
+   "escalate_privileged": true,
+   "explanation": "$count failed sign-ins within $window seconds for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1110.001",
+    "rationale": "Many failed attempts against one account from one address is how password guessing appears in authentication logs."
+   }
+  ]
+ },
+ {
+  "key": "auth-multi-account-targeting",
+  "name": "Multiple accounts targeted from one source",
+  "severity": "high",
+  "description": "One address failing against many accounts. Potential password-spraying indicator.",
+  "definition": {
+   "type": "distinct",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ],
+   "group_by": [
+    "src_ip"
+   ],
+   "distinct_field": "username",
+   "window_seconds": 600,
+   "threshold": 5,
+   "escalate_privileged": true,
+   "explanation": "Failures against $distinct accounts ($count events) within $window seconds for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1110.003",
+    "rationale": "Password spraying tries a few passwords across many accounts, seen as failures on many users from one address."
+   }
+  ]
+ },
+ {
+  "key": "auth-success-after-failures",
+  "name": "Successful sign-in after repeated failures",
+  "severity": "high",
+  "description": "A success following a run of failures. The password may have been guessed, or a user mistyped.",
+  "definition": {
+   "type": "sequence",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ],
+   "then_conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "success"
+    }
+   ],
+   "group_by": [
+    "username",
+    "src_ip"
+   ],
+   "window_seconds": 600,
+   "threshold": 5,
+   "escalate_privileged": true,
+   "explanation": "A successful sign-in followed repeated failures ($count events) for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1110",
+    "rationale": "The preceding failures are consistent with brute forcing."
+   },
+   {
+    "technique_id": "T1078",
+    "rationale": "A success afterwards may mean a valid account is now in use by someone else."
+   }
+  ]
+ },
+ {
+  "key": "auth-many-source-addresses",
+  "name": "Sign-ins from many source addresses",
+  "severity": "medium",
+  "description": "One account signing in successfully from several addresses in an hour.",
+  "definition": {
+   "type": "distinct",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "success"
+    }
+   ],
+   "group_by": [
+    "username"
+   ],
+   "distinct_field": "src_ip",
+   "window_seconds": 3600,
+   "threshold": 3,
+   "escalate_privileged": true,
+   "explanation": "Successful sign-ins from $distinct addresses within $window seconds for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1078",
+    "rationale": "Use of one account from unusual, differing origins can indicate shared or stolen credentials."
+   }
+  ]
+ },
+ {
+  "key": "priv-off-hours-signin",
+  "name": "Privileged sign-in outside business hours",
+  "severity": "medium",
+  "description": "A privileged account signing in at night or at the weekend.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "authentication"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "success"
+    },
+    {
+     "field": "privileged",
+     "op": "eq",
+     "value": true
+    },
+    {
+     "field": "off_hours",
+     "op": "eq",
+     "value": true
+    }
+   ],
+   "group_by": [
+    "username"
+   ],
+   "suppression_seconds": 3600,
+   "explanation": "Privileged sign-in outside business hours for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1078",
+    "rationale": "Privileged valid accounts used at unusual times are a common review indicator."
+   }
+  ]
+ },
+ {
+  "key": "admin-account-created",
+  "name": "New account created",
+  "severity": "low",
+  "description": "An account was created. Confirm it matches an approved request.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "action",
+     "op": "in",
+     "value": [
+      "user_created",
+      "account_created"
+     ]
+    }
+   ],
+   "group_by": [
+    "username",
+    "resource"
+   ],
+   "explanation": "Account creation recorded for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1136",
+    "rationale": "Creating an account is a known way to keep access."
+   }
+  ]
+ },
+ {
+  "key": "admin-privilege-granted",
+  "name": "Privileged role or group granted",
+  "severity": "high",
+  "description": "A privileged role or group membership was granted.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "action",
+     "op": "in",
+     "value": [
+      "role_granted",
+      "group_member_added",
+      "admin_role_assigned"
+     ]
+    },
+    {
+     "field": "privileged",
+     "op": "eq",
+     "value": true
+    }
+   ],
+   "group_by": [
+    "username",
+    "resource"
+   ],
+   "explanation": "Privileged access change recorded for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1098",
+    "rationale": "Changing an account's roles or groups is account manipulation."
+   },
+   {
+    "technique_id": "T1098.003",
+    "rationale": "For cloud sources this is the addition of a cloud role."
+   }
+  ]
+ },
+ {
+  "key": "defense-cloud-logging-disabled",
+  "name": "Cloud logging disabled",
+  "severity": "high",
+  "description": "A cloud audit or flow log was stopped or deleted.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "cloud"
+    },
+    {
+     "field": "action",
+     "op": "in",
+     "value": [
+      "logging_disabled",
+      "audit_log_disabled",
+      "trail_deleted"
+     ]
+    }
+   ],
+   "group_by": [
+    "resource"
+   ],
+   "explanation": "Cloud logging change recorded for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1685.002",
+    "rationale": "Stopping cloud logs removes the visibility defenders rely on."
+   }
+  ]
+ },
+ {
+  "key": "defense-security-tool-disabled",
+  "name": "Endpoint security tool disabled",
+  "severity": "high",
+  "description": "An endpoint protection agent or service was disabled.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "endpoint"
+    },
+    {
+     "field": "action",
+     "op": "in",
+     "value": [
+      "security_tool_disabled",
+      "agent_stopped"
+     ]
+    }
+   ],
+   "group_by": [
+    "host"
+   ],
+   "explanation": "Security tooling was disabled for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1685",
+    "rationale": "Disabling security tooling impairs defenses."
+   }
+  ]
+ },
+ {
+  "key": "defense-event-log-cleared",
+  "name": "Windows event log cleared",
+  "severity": "high",
+  "description": "An operating system event log was cleared.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "event_log_cleared"
+    }
+   ],
+   "group_by": [
+    "host"
+   ],
+   "explanation": "Event log cleared on $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1685.005",
+    "rationale": "The event records exactly this technique's behaviour."
+   }
+  ]
+ },
+ {
+  "key": "defense-cloud-firewall-opened",
+  "name": "Cloud firewall rule opened",
+  "severity": "high",
+  "description": "A cloud firewall or security group was opened broadly.",
+  "definition": {
+   "type": "match",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "cloud"
+    },
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "firewall_rule_opened"
+    }
+   ],
+   "group_by": [
+    "resource"
+   ],
+   "explanation": "Cloud firewall opened for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1686.001",
+    "rationale": "Weakening cloud firewall rules can expose services."
+   }
+  ]
+ },
+ {
+  "key": "access-repeated-denials",
+  "name": "Repeated access-policy violations",
+  "severity": "medium",
+  "description": "Many denied actions by one account.",
+  "definition": {
+   "type": "threshold",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "in",
+     "value": [
+      "authorization",
+      "application"
+     ]
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ],
+   "group_by": [
+    "username"
+   ],
+   "window_seconds": 600,
+   "threshold": 10,
+   "escalate_privileged": true,
+   "explanation": "$count denied actions within $window seconds for $group."
+  },
+  "mitre": []
+ },
+ {
+  "key": "network-denied-port-sweep",
+  "name": "Denied connections across many ports",
+  "severity": "medium",
+  "description": "Firewall denials across many destination ports from one address.",
+  "definition": {
+   "type": "distinct",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "firewall"
+    },
+    {
+     "field": "outcome",
+     "op": "eq",
+     "value": "failure"
+    }
+   ],
+   "group_by": [
+    "src_ip"
+   ],
+   "distinct_field": "dst_port",
+   "window_seconds": 120,
+   "threshold": 10,
+   "explanation": "Denials on $distinct ports within $window seconds for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1046",
+    "rationale": "Probing many ports is how service discovery appears in firewall logs."
+   }
+  ]
+ },
+ {
+  "key": "cloud-bulk-object-read",
+  "name": "Bulk cloud storage reads",
+  "severity": "medium",
+  "description": "An unusual volume of object downloads by one account.",
+  "definition": {
+   "type": "threshold",
+   "conditions": [
+    {
+     "field": "category",
+     "op": "eq",
+     "value": "cloud"
+    },
+    {
+     "field": "action",
+     "op": "eq",
+     "value": "object_read"
+    }
+   ],
+   "group_by": [
+    "username"
+   ],
+   "window_seconds": 300,
+   "threshold": 20,
+   "escalate_privileged": true,
+   "explanation": "$count object reads within $window seconds for $group."
+  },
+  "mitre": [
+   {
+    "technique_id": "T1530",
+    "rationale": "Bulk reads are how collection from cloud storage appears in access logs."
+   }
+  ]
+ }
+]

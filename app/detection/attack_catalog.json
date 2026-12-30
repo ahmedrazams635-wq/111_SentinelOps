@@ -1,0 +1,188 @@
+{
+ "attack_version": "20.2",
+ "source": "https://github.com/mitre-attack/attack-stix-data (enterprise-attack.json)",
+ "techniques": {
+  "T1046": {
+   "name": "Network Service Discovery",
+   "url": "https://attack.mitre.org/techniques/T1046",
+   "tactics": [
+    {
+     "id": "TA0007",
+     "name": "Discovery"
+    }
+   ]
+  },
+  "T1078": {
+   "name": "Valid Accounts",
+   "url": "https://attack.mitre.org/techniques/T1078",
+   "tactics": [
+    {
+     "id": "TA0005",
+     "name": "Stealth"
+    },
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    },
+    {
+     "id": "TA0004",
+     "name": "Privilege Escalation"
+    },
+    {
+     "id": "TA0001",
+     "name": "Initial Access"
+    }
+   ]
+  },
+  "T1078.004": {
+   "name": "Cloud Accounts",
+   "url": "https://attack.mitre.org/techniques/T1078/004",
+   "tactics": [
+    {
+     "id": "TA0005",
+     "name": "Stealth"
+    },
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    },
+    {
+     "id": "TA0004",
+     "name": "Privilege Escalation"
+    },
+    {
+     "id": "TA0001",
+     "name": "Initial Access"
+    }
+   ]
+  },
+  "T1098": {
+   "name": "Account Manipulation",
+   "url": "https://attack.mitre.org/techniques/T1098",
+   "tactics": [
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    },
+    {
+     "id": "TA0004",
+     "name": "Privilege Escalation"
+    }
+   ]
+  },
+  "T1098.003": {
+   "name": "Additional Cloud Roles",
+   "url": "https://attack.mitre.org/techniques/T1098/003",
+   "tactics": [
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    },
+    {
+     "id": "TA0004",
+     "name": "Privilege Escalation"
+    }
+   ]
+  },
+  "T1110": {
+   "name": "Brute Force",
+   "url": "https://attack.mitre.org/techniques/T1110",
+   "tactics": [
+    {
+     "id": "TA0006",
+     "name": "Credential Access"
+    }
+   ]
+  },
+  "T1110.001": {
+   "name": "Password Guessing",
+   "url": "https://attack.mitre.org/techniques/T1110/001",
+   "tactics": [
+    {
+     "id": "TA0006",
+     "name": "Credential Access"
+    }
+   ]
+  },
+  "T1110.003": {
+   "name": "Password Spraying",
+   "url": "https://attack.mitre.org/techniques/T1110/003",
+   "tactics": [
+    {
+     "id": "TA0006",
+     "name": "Credential Access"
+    }
+   ]
+  },
+  "T1136": {
+   "name": "Create Account",
+   "url": "https://attack.mitre.org/techniques/T1136",
+   "tactics": [
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    }
+   ]
+  },
+  "T1136.003": {
+   "name": "Cloud Account",
+   "url": "https://attack.mitre.org/techniques/T1136/003",
+   "tactics": [
+    {
+     "id": "TA0003",
+     "name": "Persistence"
+    }
+   ]
+  },
+  "T1530": {
+   "name": "Data from Cloud Storage",
+   "url": "https://attack.mitre.org/techniques/T1530",
+   "tactics": [
+    {
+     "id": "TA0009",
+     "name": "Collection"
+    }
+   ]
+  },
+  "T1685": {
+   "name": "Disable or Modify Tools",
+   "url": "https://attack.mitre.org/techniques/T1685",
+   "tactics": [
+    {
+     "id": "TA0112",
+     "name": "Defense Impairment"
+    }
+   ]
+  },
+  "T1685.002": {
+   "name": "Disable or Modify Cloud Log",
+   "url": "https://attack.mitre.org/techniques/T1685/002",
+   "tactics": [
+    {
+     "id": "TA0112",
+     "name": "Defense Impairment"
+    }
+   ]
+  },
+  "T1685.005": {
+   "name": "Clear Windows Event Logs",
+   "url": "https://attack.mitre.org/techniques/T1685/005",
+   "tactics": [
+    {
+     "id": "TA0112",
+     "name": "Defense Impairment"
+    }
+   ]
+  },
+  "T1686.001": {
+   "name": "Cloud Firewall",
+   "url": "https://attack.mitre.org/techniques/T1686/001",
+   "tactics": [
+    {
+     "id": "TA0112",
+     "name": "Defense Impairment"
+    }
+   ]
+  }
+ }
+}

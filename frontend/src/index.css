@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-base: #0d1014;
+  --color-panel: #15191f;
+  --color-raised: #1c222a;
+  --color-line: #2a323d;
+  --color-ink: #e9ecf1;
+  --color-mute: #9aa5b4;
+  --color-accent: #338ced;
+  --color-sev-critical: #eb6263;
+  --color-sev-high: #e76624;
+  --color-sev-medium: #d28e05;
+  --color-sev-low: #338ced;
+  --color-sev-info: #8b94a3;
+  --color-ok: #2fbf5a;
+}
+
+html { color-scheme: dark; }
+body { @apply bg-base text-ink text-sm antialiased; }
+a { @apply text-accent hover:underline; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-1 rounded border border-line bg-raised px-3 py-1.5 text-sm font-medium text-ink hover:border-accent disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply border-accent bg-accent text-black; }
+  .btn-danger { @apply border-sev-critical text-sev-critical; }
+  .input { @apply w-full rounded border border-line bg-base px-2 py-1.5 text-sm text-ink placeholder:text-mute disabled:opacity-60; }
+  .tbl { @apply w-full border-collapse text-left; }
+  .tbl th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-mute whitespace-nowrap; }
+  .tbl td { @apply border-b border-line/60 px-3 py-2 align-top; }
+  .tbl tbody tr:hover { @apply bg-raised/60; }
+  .mono { @apply font-mono text-xs; }
+}
